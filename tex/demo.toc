@@ -1,0 +1,5 @@
+\babel@toc {vietnamese}{}\relax 
+\beamer@sectionintoc {1}{Giới thiệu bài toán}{3}{0}{1}
+\beamer@sectionintoc {2}{Phân tích toán học}{5}{0}{2}
+\beamer@sectionintoc {3}{Tìm nghiệm tối ưu}{7}{0}{3}
+\beamer@sectionintoc {4}{Thảo luận \& Hạn chế}{9}{0}{4}

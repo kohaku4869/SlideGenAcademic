@@ -1,0 +1,177 @@
+\documentclass[10pt]{beamer}
+
+% --- Cấu hình Tiếng Việt và Font chữ ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+% --- Cấu hình Theme và Màu sắc (Giao diện đẹp) ---
+\usetheme{Madrid}        % Theme trang trọng, cấu trúc rõ ràng
+\usecolortheme{beaver}   % Tông màu Đỏ/Xám dễ chịu
+\usefonttheme{professionalfonts}
+
+% Tùy chỉnh màu sắc khối (Block)
+\setbeamercolor{block title}{bg=darkred!80,fg=white}
+\setbeamercolor{block body}{bg=red!10,fg=black}
+\setbeamercolor{alerted text}{fg=red!80!black}
+
+% --- Thông tin bài thuyết trình ---
+\title[Linear Regression]{Hồi Quy Tuyến Tính \\ (Linear Regression)}
+\subtitle{Thuật toán cơ bản trong Machine Learning}
+\author{Machine Learning Cơ Bản}
+\institute[MLCB]{Dựa trên bài viết tại machinelearningcoban.com}
+\date{\today}
+
+% --- Bắt đầu Slide ---
+\begin{document}
+
+% Slide 1: Tiêu đề
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2: Mục lục
+\begin{frame}{Nội dung trình bày}
+    \tableofcontents
+\end{frame}
+
+% --- Phần 1: Giới thiệu ---
+\section{Giới thiệu bài toán}
+
+\begin{frame}{Đặt vấn đề: Dự đoán giá nhà}
+    \begin{exampleblock}{Ví dụ thực tế}
+        Giả sử chúng ta muốn dự đoán giá một căn nhà ($y$) dựa trên các thông tin:
+        \begin{itemize}
+            \item Diện tích ($x_1$)
+            \item Số phòng ngủ ($x_2$)
+            \item Khoảng cách đến trung tâm ($x_3$)
+        \end{itemize}
+    \end{exampleblock}
+
+    \vspace{0.5cm}
+    \textbf{Mục tiêu:} Tìm một hàm số $f(x)$ sao cho:
+    $$y \approx f(\mathbf{x}) = \hat{y}$$
+    Trong đó:
+    \begin{itemize}
+        \item $\mathbf{x} = [x_1, x_2, x_3]$: Vector dữ liệu đầu vào.
+        \item $y$: Giá trị thực (outcome).
+        \item $\hat{y}$: Giá trị dự đoán (predicted value).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Mô hình Tuyến tính (Linear Model)}
+    Hàm đơn giản nhất mô tả mối quan hệ này là hàm tuyến tính:
+    
+    \begin{alertblock}{Phương trình Linear Regression}
+        $$f(\mathbf{x}) = w_1x_1 + w_2x_2 + w_3x_3 + w_0$$
+    \end{alertblock}
+    
+    \textbf{Ký hiệu vector hóa:}
+    Đặt $\mathbf{w} = [w_0, w_1, w_2, w_3]^T$ và $\bar{\mathbf{x}} = [1, x_1, x_2, x_3]$.
+    
+    Khi đó phương trình trở thành:
+    $$y \approx \bar{\mathbf{x}}\mathbf{w} = \hat{y}$$
+    
+    \begin{itemize}
+        \item $\mathbf{w}$: Vector hệ số (weights) cần tìm.
+        \item $w_0$: Bias (hệ số tự do).
+    \end{itemize}
+\end{frame}
+
+% --- Phần 2: Phân tích toán học ---
+\section{Phân tích toán học}
+
+\begin{frame}{Sai số dự đoán}
+    Chúng ta muốn sai lệch giữa giá trị thực $y$ và giá trị dự đoán $\hat{y}$ là nhỏ nhất.
+    
+    Sai số cho một điểm dữ liệu:
+    $$e = y - \hat{y} = y - \bar{\mathbf{x}}\mathbf{w}$$
+    
+    Để tránh sai số âm triệt tiêu sai số dương, ta dùng bình phương sai số:
+    $$\frac{1}{2}e^2 = \frac{1}{2}(y - \bar{\mathbf{x}}\mathbf{w})^2$$
+    \footnotesize{(Hệ số $\frac{1}{2}$ giúp thuận tiện khi tính đạo hàm sau này)}
+\end{frame}
+
+\begin{frame}{Hàm mất mát (Loss Function)}
+    Với tập dữ liệu gồm $N$ điểm $(x_i, y_i)$, tổng sai số cần tối thiểu hóa là:
+    
+    \begin{block}{Hàm mất mát $L(\mathbf{w})$}
+        $$L(\mathbf{w}) = \frac{1}{2} \sum_{i=1}^N (y_i - \bar{\mathbf{x}}_i\mathbf{w})^2 = \frac{1}{2} \|\mathbf{y} - \bar{\mathbf{X}}\mathbf{w}\|_2^2$$
+    \end{block}
+    
+    Trong đó:
+    \begin{itemize}
+        \item $\mathbf{y}$: Vector cột chứa các giá trị output thực.
+        \item $\bar{\mathbf{X}}$: Ma trận dữ liệu đầu vào mở rộng.
+        \item $\|\cdot\|_2$: Chuẩn Euclid (Euclidean norm).
+    \end{itemize}
+    
+    \textbf{Nhiệm vụ:} Tìm $\mathbf{w}^* = \arg\min_{\mathbf{w}} L(\mathbf{w})$.
+\end{frame}
+
+% --- Phần 3: Giải pháp ---
+\section{Tìm nghiệm tối ưu}
+
+\begin{frame}{Giải phương trình đạo hàm bằng 0}
+    Để tìm giá trị nhỏ nhất, ta tính đạo hàm của $L(\mathbf{w})$ theo $\mathbf{w}$ và cho bằng 0.
+    
+    $$\frac{\partial L(\mathbf{w})}{\partial \mathbf{w}} = \bar{\mathbf{X}}^T(\bar{\mathbf{X}}\mathbf{w} - \mathbf{y})$$
+    
+    Giải phương trình $\frac{\partial L(\mathbf{w})}{\partial \mathbf{w}} = 0$, ta được:
+    $$\bar{\mathbf{X}}^T\bar{\mathbf{X}}\mathbf{w} = \bar{\mathbf{X}}^T\mathbf{y}$$
+    Đây được gọi là \textbf{Normal Equation}.
+\end{frame}
+
+\begin{frame}{Công thức nghiệm}
+    Nếu ma trận $A = \bar{\mathbf{X}}^T\bar{\mathbf{X}}$ khả nghịch, nghiệm duy nhất là:
+    
+    \begin{alertblock}{Nghiệm chính xác}
+        $$\mathbf{w} = (\bar{\mathbf{X}}^T\bar{\mathbf{X}})^{-1}\bar{\mathbf{X}}^T\mathbf{y}$$
+    \end{alertblock}
+    
+    \vspace{0.5cm}
+    Trong trường hợp tổng quát (khi A không khả nghịch), ta dùng \textbf{Giả nghịch đảo} (Pseudo Inverse) $A^{\dagger}$:
+    $$\mathbf{w} = (\bar{\mathbf{X}}^T\bar{\mathbf{X}})^{\dagger}\bar{\mathbf{X}}^T\mathbf{y}$$
+\end{frame}
+
+% --- Phần 4: Thảo luận ---
+\section{Thảo luận \& Hạn chế}
+
+\begin{frame}{Hạn chế của Linear Regression}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \textbf{1. Nhạy cảm với nhiễu (Noise)}
+        \begin{itemize}
+            \item Chỉ cần một vài điểm dữ liệu ngoại lai (outliers) có thể làm sai lệch hẳn mô hình.
+            \item Cần tiền xử lý dữ liệu kỹ càng.
+        \end{itemize}
+        
+        \column{0.5\textwidth}
+        \textbf{2. Hạn chế biểu diễn}
+        \begin{itemize}
+            \item Chỉ biểu diễn được các mối quan hệ tuyến tính (đường thẳng, mặt phẳng).
+            \item Không mô tả được các mô hình phức tạp thực tế.
+        \end{itemize}
+    \end{columns}
+    
+    \vspace{1cm}
+    \textbf{Giải pháp mở rộng:} Sử dụng \textit{Feature Engineering} (tạo đặc trưng mới, ví dụ: $x^2, \sin(x)$) để biến đổi bài toán phi tuyến về tuyến tính.
+\end{frame}
+
+\begin{frame}{Tổng kết}
+    \begin{itemize}
+        \item \textbf{Linear Regression} là thuật toán Supervised Learning cơ bản nhất.
+        \item Bản chất là tìm các hệ số $\mathbf{w}$ để tối thiểu hóa sai số bình phương trung bình.
+        \item Có thể tìm nghiệm chính xác thông qua công thức đạo hàm (Normal Equation).
+        \item Là nền tảng quan trọng để hiểu các thuật toán phức tạp hơn như Neural Networks.
+    \end{itemize}
+    
+    \vspace{1cm}
+    \centering
+    \textit{Cảm ơn sự chú ý của các bạn!}
+\end{frame}
+
+\end{document}
